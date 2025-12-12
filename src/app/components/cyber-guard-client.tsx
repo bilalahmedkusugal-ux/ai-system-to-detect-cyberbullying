@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, useCallback } from "react";
+import { useState, useTransition, useCallback, useEffect } from "react";
 import { presets, presetOptions } from "@/app/lib/presets";
 import { getSuggestedReplies } from "@/app/lib/actions";
 import type { AnalysisResult, Message, Log } from "@/app/lib/definitions";
@@ -92,6 +92,11 @@ export default function CyberGuardClient() {
   const [analysisResult, setAnalysisResult] = useState<AnalysisResult>(initialAnalysis);
   const [logs, setLogs] = useState<Log[]>(initialLogs);
   const [isPending, startTransition] = useTransition();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
 
   const handleAnalyze = useCallback(() => {
     const message = inputValue.trim();
@@ -180,6 +185,10 @@ export default function CyberGuardClient() {
   const handleReplyClick = useCallback((reply: string) => {
     setInputValue(reply);
   }, []);
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <>
