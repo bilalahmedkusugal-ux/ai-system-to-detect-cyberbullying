@@ -1,22 +1,64 @@
 'use server';
 
-import { generateSuggestedReplies, GenerateSuggestedRepliesOutput } from '@/ai/flows/generate-suggested-replies';
+import type { AnalysisResult } from './definitions';
 
-export async function getSuggestedReplies(message: string): Promise<string[]> {
+/**
+ * Calls the Flask backend to analyze a message.
+ * Note: This function is now designed to be called from the client-side
+ * as it fetches from a local backend URL.
+ */
+export async function analyzeMessage(message: string): Promise<AnalysisResult> {
   if (!message) {
-    return [];
+    return {
+      isToxic: false,
+      label: 'Safe',
+      type: '—',
+      confidence: 0,
+      highlights: [],
+      suggestedReplies: [],
+    };
   }
-  
+
   try {
-    const result: GenerateSuggestedRepliesOutput = await generateSuggestedReplies({ message });
-    return result.suggestedReplies;
+    const response = await fetch('http://localhost:5000/analyze', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`API call failed with status: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    // The backend response is slightly different, so we adapt it here.
+    const isToxic = data.label === 'toxic';
+    const highlights = data.highlights?.map((h: any) => h.word) || [];
+
+    return {
+      isToxic,
+      label: isToxic ? 'Toxic' : 'Safe',
+      type: data.type,
+      confidence: Math.round(data.confidence * 100),
+      highlights: highlights,
+      suggestedReplies: data.suggested_replies || [],
+    };
   } catch (error) {
-    console.error('Error generating suggested replies:', error);
-    // Return a default set of replies on error, as a fallback
-    return [
-      "I'm not comfortable with this conversation.",
-      "Let's change the subject.",
-      "This topic is making me upset.",
-    ];
+    console.error('Error analyzing message:', error);
+    // Return a default error state
+    return {
+      isToxic: true,
+      label: 'Toxic',
+      type: 'Error',
+      confidence: 100,
+      highlights: [],
+      suggestedReplies: [
+        "Could not connect to analysis backend.",
+        "Please check if the server is running.",
+      ],
+    };
   }
 }

@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "detection": {
+      "title": "Detection",
+      "description": "Represents a single cyberbullying detection event.",
+      "type": "object",
+      "properties": {
+        "message_hash": {
+          "type": "string",
+          "description": "SHA-256 hash of the analyzed message for privacy."
+        },
+        "label": {
+          "type": "string",
+          "description": "Classification label, e.g., 'toxic' or 'safe'.",
+          "enum": ["toxic", "safe"]
+        },
+        "type": {
+          "type": "string",
+          "description": "The type of toxic content, e.g., 'insult', 'threat'."
+        },
+        "confidence": {
+          "type": "number",
+          "description": "The model's confidence in its prediction (0.0 to 1.0)."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "List of words/phrases that were flagged.",
+          "items": {
+            "type": "object",
+            "properties": {
+              "word": { "type": "string" },
+              "start": { "type": "number" },
+              "end": { "type": "number" }
+            }
+          }
+        },
+        "suggested_replies": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "alert": {
+          "type": "boolean",
+          "description": "Whether an alert was triggered."
+        },
+        "user_id": {
+          "type": "string",
+          "description": "Optional ID of the user who sent the message."
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of when the detection occurred."
+        }
+      },
+      "required": ["message_hash", "label", "confidence", "timestamp"]
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/detections/{detectionId}": {
+      "schema": {
+        "$ref": "#/entities/detection"
+      },
+      "description": "Stores all cyberbullying detection records."
+    }
+  }
+}
