@@ -19,13 +19,13 @@ export default function PresetsCard({ onPresetChange, presetOptions }: PresetsCa
         <CardTitle className="font-headline">🎭 Quick Presets</CardTitle>
       </CardHeader>
       <CardContent>
-        <Select onValueChange={onPresetChange}>
+        <Select onValueChange={(value) => value !== 'placeholder' && onPresetChange(value)}>
           <SelectTrigger aria-label="Select a preset scenario">
             <SelectValue placeholder="Select a preset..." />
           </SelectTrigger>
           <SelectContent>
             {presetOptions.map((option) => (
-              <SelectItem key={option.value} value={option.value} disabled={!option.value}>
+              <SelectItem key={option.value} value={option.value} disabled={option.value === 'placeholder'}>
                 {option.label}
               </SelectItem>
             ))}

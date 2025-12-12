@@ -8,7 +8,7 @@ export const presets: Record<string, string> = {
 };
 
 export const presetOptions = [
-  { value: "", label: "Select a preset..." },
+  { value: "placeholder", label: "Select a preset..." },
   { value: "friendly", label: "Friendly Chat" },
   { value: "heated", label: "Heated Argument" },
   { value: "insult", label: "Insult / Name Calling" },
